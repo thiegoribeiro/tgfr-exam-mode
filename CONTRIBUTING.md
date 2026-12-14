@@ -38,6 +38,8 @@ Tests replace platform operations at explicit boundaries. They must not install 
 
 A pull request should state the problem, the change in behaviour, how it was checked and any remaining limits. Separate simulated test results from observations made on a Windows test device.
 
+GitHub requires the `development-checks` job from the **Development checks** workflow to pass before a pull request can merge into `main`. Check the result on the pull request’s **Checks** tab. If it fails, open the job log, fix the failure and push the fix.
+
 For native testing, complete the relevant parts of [Windows validation](docs/windows-validation.md). Use a spare device and keep recovery available. Do not report application enforcement as verified solely because policy deployment or configuration verification succeeded.
 
 ## Preserve restoration behaviour
