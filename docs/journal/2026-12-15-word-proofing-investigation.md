@@ -39,6 +39,41 @@ From the repository checkout in Windows PowerShell 5.1, run in the invigilator's
 
 The first command checks saved metadata using the existing verifier; the second attaches to the active Word instance without changing settings or printing document text, names or paths. Use a fictional file and review output before sharing. COM diagnostics require desktop Word and are not yet native-tested. If the Word instance cannot be accessed, record settings manually. MainStoryNoProofing does not cover every story; SelectionNoProofing applies at the selected text/insertion point only.
 
+## Experimental preference pilot (not integrated into TGFR)
+
+A standalone prototype, `scripts/pilot_word_preferences.ps1`, exercises three documented Word Options properties: CheckSpellingAsYouType, CheckGrammarAsYouType and CheckGrammarWithSpelling. It intentionally does not attempt F7/Editor, AutoCorrect, predictions, command bars, registry or Office policy changes. It is not a complete exam restriction. The separate pilot baseline is **not** restored by TGFR's normal Restore or policy recovery.
+
+Use a spare machine and an authorised non-production invigilator profile only. Open exactly one fictional local document in a single Word instance; run Windows PowerShell 5.1 normally, without elevation, in the invigilator's session. The prototype checks the Word process owner SID and Windows session and verifies the COM active window belongs to that process. Apply requires confirmation and a saved baseline, refuses an existing baseline, verifies each option and attempts rollback on failure. The baseline is kept in the user's local application-data directory under TGFR_WordProofing_Pilot/baseline.json. It contains identity and setting values; never upload it. This user-owned test record is not a production-grade recovery journal. The pilot does not deliberately write registry keys, edit document content, close Word or bypass managed policies; Word itself may persist option changes. Do not test on an account subject to managed proofing settings without IT authorisation.
+
+```powershell
+.\scripts\pilot_word_preferences.ps1 -Action Status
+.\scripts\pilot_word_preferences.ps1 -Action Apply -WhatIf
+.\scripts\pilot_word_preferences.ps1 -Action Apply
+.\scripts\pilot_word_preferences.ps1 -Action Status
+# Perform the native test cases below.
+.\scripts\pilot_word_preferences.ps1 -Action Restore
+.\scripts\pilot_word_preferences.ps1 -Action Status
+```
+
+Verify original values before apply, after restore and after closing/reopening Word. If Word is closed before restoration, reopen one fictional document in the same user profile and rerun Restore. If restore fails, retain the baseline privately and contact IT; do not delete the file to clear a warning. Same-user Word profile persistence and recovery across reboot are unverified. If the invigilator session has full admin privileges, the pilot refuses to run elevated; test with an authorised standard-user invigilator account instead.
+
+### Acceptance evidence to capture
+
+| Test | Expected / observation to record | Status |
+|---|---|---|
+| Baseline proofing in ordinary document | Deliberate misspelling and grammar error recognised | Not tested |
+| Prepared copy NoProof metadata | Structural pass; source unchanged | Not tested |
+| Prepared copy new typing, pasted text, save/reopen | Actual suggestions and overrides recorded | Not tested |
+| Pilot Apply and Status | Three option values false; no claim about manual Editor | Not tested |
+| F7, Alt+F7, ribbon Editor and context suggestions | Record separately whether prohibited assistance is available | Not tested |
+| AutoCorrect, predictions, other assistance | Record separately; pilot does not control these | Not tested |
+| Restore mixed true/false baseline | Exact three values restored; verify again after Word restart | Not tested |
+| Interrupted pilot and recovery | Baseline retained; restore verified in same profile | Not tested |
+| Different account / elevated process / multiple Word instances | Refuse ambiguous or wrong target without changing options | Not tested |
+| Normal editing, saving, permitted access arrangements | Preserved | Not tested |
+
+The separate CI workflow parses both scripts and executes the pilot's mock SelfTest; it does not automate Word, alter Windows settings or validate actual proofing behaviour. Do not merge a production implementation or close #6 on a mock pass. Next decision: if manual Editor still provides assistance, investigate supported Office command restrictions with a dedicated invigilator policy scope, or an approved alternative. If a temporary feature proves effective, design machine-journal integration, owner/session verification, protected recovery and upgrade compatibility separately.
+
 ## Sources
 
 - Microsoft Range.NoProofing: https://learn.microsoft.com/en-us/office/vba/api/word.range.noproofing
