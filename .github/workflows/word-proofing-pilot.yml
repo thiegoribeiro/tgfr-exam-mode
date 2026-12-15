@@ -6,6 +6,7 @@ on:
       - scripts/pilot_word_preferences.ps1
       - scripts/inspect_word_proofing.ps1
       - .github/workflows/word-proofing-pilot.yml
+      - tests/test_word_pilot_options.ps1
 
 permissions:
   contents: read
@@ -18,6 +19,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Verify v7.0.4 production source freeze
+        run: git diff --exit-code 6d9fb7498f0b331cd96da908fc26c55fe27114e7 HEAD -- src scripts/build_release.py scripts/package_release.py
       - name: Parse pilot and read-only diagnostic scripts
         shell: pwsh
         run: |
@@ -29,3 +33,28 @@ jobs:
       - name: Run isolated mock preference tests
         shell: pwsh
         run: pwsh -NoLogo -NoProfile -File scripts/pilot_word_preferences.ps1 -Action SelfTest
+      - name: Expanded preference helper tests
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File tests/test_word_pilot_options.ps1
+
+  word-proofing-pilot-windows-51:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Parse scripts with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Expected Windows PowerShell 5.1' }
+          foreach ($file in @('scripts/pilot_word_preferences.ps1','scripts/inspect_word_proofing.ps1','tests/test_word_pilot_options.ps1')) {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
+          }
+      - name: Run isolated preference tests without Office
+        shell: powershell
+        run: |
+          & .\scripts\pilot_word_preferences.ps1 -Action SelfTest
+          & .\tests\test_word_pilot_options.ps1
