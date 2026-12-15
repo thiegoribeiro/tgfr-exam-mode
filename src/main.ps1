@@ -3,12 +3,17 @@
 if ([string]::IsNullOrWhiteSpace($Action)) { $Action='ui' }
 if ($Action -in @('help','--help','/?')) {
     @'
-TGFR EXAM MODE 7.0.2 - 20 November 2026
+TGFR EXAM MODE 7.0.4 - 15 December 2026
 
 USAGE
-  TGFR_Exam_Mode_GUI_v7_0_2.bat          Open the interface
-  TGFR_Exam_Mode_GUI_v7_0_2.bat verify   Print current configuration checks
-  TGFR_Exam_Mode_GUI_v7_0_2.bat restore  Restore the saved v7 session
+  TGFR_Exam_Mode_GUI_v7_0_4.bat          Open the interface
+  TGFR_Exam_Mode_GUI_v7_0_4.bat verify   Print current configuration checks
+  TGFR_Exam_Mode_GUI_v7_0_4.bat restore  Restore the saved v7 session
+  TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-calculator  Compile only
+  TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-excel       Compile only
+  TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-store       Compile only
+  TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-all         Compile only
+  Planning-only checks use temporary files and do not deploy a policy.
 
 APPLICATION CONTROL
 Version 7 uses App Control for Business (WDAC) through native CiTool and the
@@ -97,8 +102,8 @@ docked footer. Diagnostics text wraps so long messages remain readable.
 Use Copy diagnostics to report exact policy and recovery results.
 
 VALIDATION LIMITS
-The development environment uses PowerShell on Linux for syntax and logic
-checks with simulated Windows boundaries. Native Windows policy deployment,
+This patch has static source checks only; PowerShell runtime tests are pending.
+Native Windows policy deployment,
 application launches, WinForms rendering and desktop Word behavior must be
 verified on the target Windows device. A successful configuration check is
 not proof that every possible application launch route was tested.
@@ -126,7 +131,19 @@ try {
             if (-not $result.Ok) { exit 1 }
         }
         'restore' { Invoke-TgfrRestore | Write-Output }
-        default { throw 'Unknown action. Use ui, verify, restore or help.' }
+        { $_ -in @('plancheck-calculator','plancheck-excel','plancheck-store','plancheck-all') } {
+            Assert-TgfrAdmin
+            $choice=$Action.ToLowerInvariant()
+            $options=@{Calculator=($choice -in @('plancheck-calculator','plancheck-all'));Excel=($choice -in @('plancheck-excel','plancheck-all'));Store=($choice -in @('plancheck-store','plancheck-all'))}
+            Write-Host 'Planning-only check: no policy deployment, session creation or settings changes.'
+            try {
+                $plan=New-TgfrAppPlan -Options $options
+                Assert-TgfrCiPlan -Plan $plan
+                Write-Output 'PASS: selected policy compiled and passed structural checks. Launch enforcement is not tested.'
+                $plan.planningDetails | Write-Output
+            } finally { $script:TgfrLogLines | Write-Output }
+        }
+        default { throw 'Unknown action. Use ui, verify, restore, plancheck-calculator, plancheck-excel, plancheck-store, plancheck-all or help.' }
     }
 } catch {
     Write-Host ('ERROR: ' + $_.Exception.Message) -ForegroundColor Red

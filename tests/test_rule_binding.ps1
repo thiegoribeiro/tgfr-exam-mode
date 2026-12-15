@@ -88,6 +88,16 @@ function New-CIPolicyRule {
         default { throw 'Unknown fixture shape.' }
     }
 }
+# The production lookup is module-qualified. Resolve only that lookup to the
+# fixture's own command; all other Get-Command requests remain native.
+function Get-Command {
+    [CmdletBinding()]
+    param([string]$Name)
+    if ($Name -eq 'ConfigCI\Merge-CIPolicy') {
+        return Microsoft.PowerShell.Core\Get-Command -Name 'Merge-CIPolicy' -CommandType Function -ErrorAction Stop
+    }
+    Microsoft.PowerShell.Core\Get-Command @PSBoundParameters
+}
 function Merge-CIPolicy {
     [CmdletBinding()]
     param([string[]]$PolicyPaths,[Microsoft.SecureBoot.UserConfig.Rule[]]$Rules,[string]$OutputFilePath)

@@ -1,3 +1,10 @@
+V7.0.4 EXPERIMENTAL PREVIEW UPDATE -- 15 December 2026
+Use TGFR_Exam_Mode_GUI_v7_0_4.bat and the unchanged v7 recovery launcher.
+See release-notes-v7.0.4.md for the new plancheck-* commands and limitations.
+Initial pass reported; detailed Windows acceptance remains outstanding.
+The following historical v7.0.2 guide documents the retained architecture;
+use the v7.0.4 launcher filename in place of the historical filename.
+
 PUBLIC DISTRIBUTION GUIDE -- prepared 23 November 2026
 Application version and historical test record: 7.0.2.
 

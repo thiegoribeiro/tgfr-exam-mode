@@ -1,4 +1,4 @@
-# TGFR Exam Mode 7.0.2 application control. Windows PowerShell 5.1.
+# TGFR Exam Mode 7.0.4 application control. Windows PowerShell 5.1.
 # Defines functions only. Planning writes disposable compiler files, never policy.
 # Persist the returned plan in the protected machine journal before Invoke-*.
 
@@ -288,26 +288,74 @@ function Assert-TgfrCiOwnedXml {
     }
     if ($Doc.SelectNodes('/ci:SiPolicy/ci:FileRules/ci:Deny',$ns).Count -eq 0 -and $deniedSignerRefs.Count -eq 0) { throw 'No application deny rules were generated.' }
 }
+function Get-TgfrCiRuleBinding {
+    # Resolve the actual native parameter contract, not a fixed DLL namespace.
+    $command=Get-Command 'ConfigCI\Merge-CIPolicy' -ErrorAction Stop
+    $parameter=$command.Parameters['Rules']
+    if ($null -eq $parameter) { throw 'ConfigCI Merge-CIPolicy has no Rules parameter. Policy planning stopped before deployment.' }
+    $arrayType=$parameter.ParameterType
+    if ($null -eq $arrayType -or -not $arrayType.IsArray -or $arrayType.GetArrayRank() -ne 1) {
+        throw 'ConfigCI Merge-CIPolicy Rules is not a supported one-dimensional array. Policy planning stopped before deployment.'
+    }
+    $elementType=$arrayType.GetElementType()
+    Write-TgfrCiLog ('ConfigCI module version: '+$command.Module.Version+'; Rules parameter: '+$arrayType.FullName)
+    if ($null -eq $elementType -or $elementType -eq [object] -or $elementType -eq [string] -or
+        $elementType.IsArray -or $elementType.IsInterface -or $elementType.IsAbstract -or $elementType.ContainsGenericParameters) {
+        throw ('Unsupported ConfigCI rule element type: '+$arrayType.FullName+'. Policy planning stopped before deployment.')
+    }
+    Write-TgfrCiLog ('ConfigCI rule assembly: '+$elementType.Assembly.FullName)
+    # A native rule may expose UserMode as a CLR field rather than a property.
+    # Do not reject the entire native type based on reflection metadata alone.
+    # The generated objects are checked for a Boolean UserMode member below.
+    $property=$elementType.GetProperty('UserMode')
+    $field=$elementType.GetField('UserMode')
+    $shape='not exposed by public CLR reflection; checking actual rule objects'
+    if ($null -ne $property) { $shape='property '+$property.PropertyType.FullName }
+    elseif ($null -ne $field) { $shape='field '+$field.FieldType.FullName }
+    Write-TgfrCiLog ('ConfigCI UserMode metadata: '+$shape)
+    return @{Command=$command;ArrayType=$arrayType;ElementType=$elementType}
+}
+function ConvertTo-TgfrCiRuleArray {
+    param([Parameter(Mandatory=$true)][type]$RuleType,
+          [Parameter(Mandatory=$true)][AllowEmptyCollection()][Collections.Generic.List[object]]$Rules)
+    $native=[Array]::CreateInstance($RuleType,$Rules.Count)
+    for ($i=0; $i -lt $Rules.Count; $i++) {
+        if (-not $RuleType.IsInstanceOfType($Rules[$i])) { throw 'Unexpected rule object at the ConfigCI merge boundary.' }
+        $native.SetValue($Rules[$i],$i)
+    }
+    return ,$native
+}
 function Add-TgfrCiUserModeRules {
     param(
         [AllowNull()][object]$InputObject,
         [Parameter(Mandatory=$true)][AllowEmptyCollection()][Collections.Generic.List[object]]$Destination,
         [string]$SourcePath,
+        [Parameter(Mandatory=$true)][type]$RuleType,
         [int]$Depth=0
     )
     if ($null -eq $InputObject) { return }
     # ConfigCI can emit List<Rule> as a single pipeline object. Test an actual
     # Rule first, then walk containers explicitly; member enumeration on a
     # list's UserMode property can otherwise admit the entire list as one rule.
-    if ($InputObject -is [Microsoft.SecureBoot.UserConfig.Rule]) {
-        if ($InputObject.UserMode -eq $true) { [void]$Destination.Add($InputObject) }
+    if ($RuleType.IsInstanceOfType($InputObject)) {
+        # PowerShell adapts public CLR fields and properties as object members.
+        # Require an actual Boolean, not truthiness or a string conversion.
+        $member=$InputObject.PSObject.Properties['UserMode']
+        if ($null -eq $member) {
+            throw ('ConfigCI rule '+$RuleType.FullName+' has no readable UserMode member for '+$SourcePath+'. Policy planning stopped before deployment.')
+        }
+        $userMode=$member.Value
+        if ($userMode -isnot [bool]) {
+            throw ('ConfigCI rule '+$RuleType.FullName+' has a non-Boolean UserMode value for '+$SourcePath+'. Policy planning stopped before deployment.')
+        }
+        if ($userMode) { [void]$Destination.Add($InputObject) }
         return
     }
     if ($Depth -ge 32) { throw ('ConfigCI returned excessively nested rule collections for '+$SourcePath) }
     if ($InputObject -is [Collections.IEnumerable] -and
         $InputObject -isnot [string] -and $InputObject -isnot [Collections.IDictionary]) {
         foreach ($item in $InputObject) {
-            Add-TgfrCiUserModeRules -InputObject $item -Destination $Destination -SourcePath $SourcePath -Depth ($Depth+1)
+            Add-TgfrCiUserModeRules -InputObject $item -Destination $Destination -SourcePath $SourcePath -RuleType $RuleType -Depth ($Depth+1)
         }
         return
     }
@@ -339,6 +387,8 @@ function New-TgfrAppPlan {
     Write-TgfrCiLog ('Windows build '+$platform.build+'; application-control scope is this entire device.')
     Write-TgfrCiLog ('App Control inventory: '+$inventory.Count+' existing policies; all existing IDs will be preserved.')
     $targets=Get-TgfrCiTargets $Options
+    $binding=$null
+    if (@($targets.exePaths).Count -gt 0) { $binding=Get-TgfrCiRuleBinding }
     $temp=Join-Path ([IO.Path]::GetTempPath()) ('TGFR_CI_Build_'+[guid]::NewGuid().ToString('N'))
     [void][IO.Directory]::CreateDirectory($temp)
     try {
@@ -357,16 +407,16 @@ function New-TgfrAppPlan {
                 $generated=@(New-CIPolicyRule -DriverFilePath $path -Level Hash -Deny -ErrorAction Stop)
             }
             $before=$rules.Count
-            Add-TgfrCiUserModeRules -InputObject $generated -Destination $rules -SourcePath $path
+            Add-TgfrCiUserModeRules -InputObject $generated -Destination $rules -SourcePath $path -RuleType $binding.ElementType
             if ($rules.Count -eq $before) { throw ('No user-mode identity rule was generated for '+$path) }
             Write-TgfrCiLog ('Prepared '+($rules.Count-$before)+' individual user-mode rules for '+[IO.Path]::GetFileName($path)+'.')
         }
         if ($rules.Count -gt 0) {
             # Bind the native cmdlet to a flat Rule[], retaining ConfigCI's real
             # objects. A cast of the old nested list alone cannot fix the error.
-            $nativeRules=[Microsoft.SecureBoot.UserConfig.Rule[]]$rules.ToArray()
+            $nativeRules=ConvertTo-TgfrCiRuleArray -RuleType $binding.ElementType -Rules $rules
             Write-TgfrCiLog 'Merging executable rules using the writable template copy.'
-            Merge-CIPolicy -PolicyPaths $templateCopy -Rules $nativeRules -OutputFilePath $xmlPath -ErrorAction Stop | Out-Null
+            & $binding.Command -PolicyPaths $templateCopy -Rules $nativeRules -OutputFilePath $xmlPath -ErrorAction Stop | Out-Null
         }
         else { [IO.File]::Copy($templateCopy,$xmlPath,$false) }
         Set-CIPolicyIdInfo -FilePath $xmlPath -ResetPolicyID -PolicyName 'TGFR Exam Mode 7.0' -ErrorAction Stop | Out-Null
