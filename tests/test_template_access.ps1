@@ -54,6 +54,15 @@ function New-CIPolicyRule {
     param($DriverFilePath,$Level,$Fallback,$SpecificFileNameLevel,[switch]$Deny)
     $script:ruleCalls++;$r=[Microsoft.SecureBoot.UserConfig.Rule]::new();$r.UserMode=$true;return $r
 }
+# The production lookup is module-qualified. Resolve only that lookup to the
+# fixture's own command; all other Get-Command requests remain native.
+function Get-Command {
+    param([string]$Name)
+    if ($Name -eq 'ConfigCI\Merge-CIPolicy') {
+        return Microsoft.PowerShell.Core\Get-Command -Name 'Merge-CIPolicy' -CommandType Function -ErrorAction Stop
+    }
+    Microsoft.PowerShell.Core\Get-Command @PSBoundParameters
+}
 function Merge-CIPolicy {
     [CmdletBinding()]
     param([string[]]$PolicyPaths,[Microsoft.SecureBoot.UserConfig.Rule[]]$Rules,[string]$OutputFilePath)

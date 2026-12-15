@@ -39,6 +39,7 @@ def main() -> int:
             "test_ui_callbacks.ps1",
             "test_ui_startup.ps1",
             "test_rule_binding.ps1",
+            "test_rule_metadata.ps1",
             "test_template_access.ps1",
         )
     ]
@@ -49,7 +50,7 @@ def main() -> int:
                 [
                     str(ROOT / "tests/test_no_legacy_backend.ps1"),
                     "-PackagedBatPath",
-                    str(ROOT / "dist/TGFR_Exam_Mode_GUI_v7_0_2.bat"),
+                    str(ROOT / "dist/TGFR_Exam_Mode_GUI_v7_0_4.bat"),
                 ],
             ),
             (

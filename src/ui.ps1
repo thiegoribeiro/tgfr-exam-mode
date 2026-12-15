@@ -1,4 +1,4 @@
-# TGFR Exam Mode 7.0.2: adaptive WinForms interface. Requires Windows PowerShell 5.1.
+# TGFR Exam Mode 7.0.4: adaptive WinForms interface. Requires Windows PowerShell 5.1.
 # Engine functions are supplied by the containing BAT; this module makes no changes on load.
 function Show-TgfrInterface {
     Add-Type -AssemblyName System.Windows.Forms
@@ -6,7 +6,7 @@ function Show-TgfrInterface {
     [System.Windows.Forms.Application]::EnableVisualStyles()
 
     $form = New-Object System.Windows.Forms.Form
-    $form.Text = 'TGFR Exam Mode | 7.0.2'
+    $form.Text = 'TGFR Exam Mode | 7.0.4'
     $form.StartPosition = 'CenterScreen'
     $form.FormBorderStyle = 'Sizable'
     $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
@@ -215,7 +215,7 @@ function Show-TgfrInterface {
         return $first
     }.GetNewClosure()
     $updateLog = {
-        $lines = @('TGFR Exam Mode 7.0.2', ('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')))
+        $lines = @('TGFR Exam Mode 7.0.4', ('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')))
         $lines += 'Application scope: whole computer / all users'
         $lines += 'Backend: App Control for Business (WDAC)'
         $lines += ('Operator: ' + [Environment]::UserDomainName + '\' + [Environment]::UserName)
@@ -272,10 +272,14 @@ function Show-TgfrInterface {
             $message = $caughtError.Exception.Message
             $ui.LastMessage = 'ERROR: ' + $message; $ui.LastColor = [System.Drawing.Color]::DarkRed
             if ($caughtError.ScriptStackTrace -and $null -ne $ui.LogLines) {
+                $ui.LogLines.Add('ERROR: ' + $message)
                 $ui.LogLines.Add('UI error stack: ' + $caughtError.ScriptStackTrace)
             }
-            [void][System.Windows.Forms.MessageBox]::Show($form, $message, 'Exam Mode needs attention', 'OK', 'Error')
+            $status.Text = & $statusSummary $ui.LastMessage
+            $status.ForeColor = $ui.LastColor; $status.Refresh()
+            $form.UseWaitCursor = $false
             $tabs.SelectedTab = $diagnostics
+            [void][System.Windows.Forms.MessageBox]::Show($form, $message, 'Exam Mode needs attention', 'OK', 'Error')
         } finally { $ui.Busy = $false; $form.UseWaitCursor = $false; & $refresh }
     }.GetNewClosure()
 

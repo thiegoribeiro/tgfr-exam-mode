@@ -2,7 +2,7 @@
 
 An experimental Windows utility for preparing an exam workstation and restoring its recorded settings afterwards. Maintained by **TGFR / Thiego Ribeiro**.
 
-**Current application: 7.0.2 — experimental pre-release.** The source and simulated regression tests have been checked during development. Native Windows policy compilation, application blocking, WinForms rendering and desktop Word behaviour still need recorded acceptance testing. See [validation status](docs/windows-validation.md).
+**Current development candidate: 7.0.4 — experimental preview.** The first test passed according to the tester; detailed native acceptance and repeatability remain pending. The published release may still be 7.0.2 until the 7.0.4 release workflow completes. See [validation status](docs/windows-validation.md).
 
 Application restrictions affect **every user of the computer, including administrators**. This project is a development tool for IT administrators; it does not claim examination certification or approval by an awarding body.
 
@@ -36,7 +36,7 @@ Use the [GitHub Releases page](https://github.com/thiegoribeiro/tgfr-exam-mode/r
 
 1. Extract the files into a local folder and keep the main and recovery launchers together.
 2. If an earlier TGFR session is active, restore it with its matching release first. Preserve its recovery record.
-3. Right-click `TGFR_Exam_Mode_GUI_v7_0_2.bat` and select **Run as administrator**.
+3. Right-click `TGFR_Exam_Mode_GUI_v7_0_4.bat` and select **Run as administrator**.
 4. Choose the required options. For Word, choose a source document or blank document and a **new** output filename; open that prepared copy for the examination.
 5. Select **Enable selected**, then **Verify**.
 6. Test actual launches of both the selected blocked applications and the applications candidates must be able to use. Verify checks configuration; it does not launch applications to prove enforcement.
@@ -59,10 +59,15 @@ The app does not restart the computer automatically. A failure or pending remova
 ### Command-line actions
 
 ```bat
-TGFR_Exam_Mode_GUI_v7_0_2.bat help
-TGFR_Exam_Mode_GUI_v7_0_2.bat verify
-TGFR_Exam_Mode_GUI_v7_0_2.bat restore
+TGFR_Exam_Mode_GUI_v7_0_4.bat help
+TGFR_Exam_Mode_GUI_v7_0_4.bat verify
+TGFR_Exam_Mode_GUI_v7_0_4.bat restore
+TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-calculator
+TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-excel
+TGFR_Exam_Mode_GUI_v7_0_4.bat plancheck-all
 ```
+
+The planning-only checks compile and validate a temporary policy without deploying it; they do not test actual launch enforcement.
 
 ## Build and check the source
 
@@ -92,6 +97,8 @@ The [publishing workflow](.github/workflows/publish-experimental.yml) runs the s
 
 - [Architecture and restoration design](docs/architecture.md)
 - [Windows validation plan and current status](docs/windows-validation.md)
+- [7.0.4 preview notes](docs/release-notes-v7.0.4.md)
+- [December acceptance evidence](docs/journal/2026-12-15-configci-compatibility-v7-0-4.md)
 - [7.0.2 release notes](docs/release-notes-v7.0.2.md)
 - [Public changelog](CHANGELOG.md)
 - [Development journal, public edition](docs/DEVELOPMENT_JOURNAL.txt)

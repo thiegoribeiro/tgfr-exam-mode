@@ -1,4 +1,4 @@
-"""Build the curated, experimental 7.0.2 release assets.
+"""Build the curated, experimental 7.0.4 release assets.
 
 Run with Python 3.10+ from a repository checkout or the public source ZIP.
 Only the explicit public source allowlist below is archived. Generated logs,
@@ -19,10 +19,10 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 OUT = DIST / "releases"
-VERSION = "7.0.2"
-ZIP_TIMESTAMP = (2026, 11, 23, 0, 0, 0)
-SOURCE_NAME = "TGFR_Exam_Mode_v7_0_2_Public_Source.zip"
-RELEASE_NAME = "TGFR_Exam_Mode_v7_0_2_Public_Release.zip"
+VERSION = "7.0.4"
+ZIP_TIMESTAMP = (2026, 12, 15, 0, 0, 0)
+SOURCE_NAME = "TGFR_Exam_Mode_v7_0_4_Public_Source.zip"
+RELEASE_NAME = "TGFR_Exam_Mode_v7_0_4_Public_Release.zip"
 
 # Update this reviewed list when adding public repository files. Do not replace
 # it with a recursive workspace glob: local state must not become a release.
@@ -39,6 +39,11 @@ SOURCE_FILES = (
     "docs/USER_GUIDE.txt",
     "docs/architecture.md",
     "docs/release-notes-v7.0.2.md",
+    "docs/release-notes-v7.0.4.md",
+    "docs/journal/2026-12-15-configci-compatibility-v7-0-4.md",
+    "installer/README.md",
+    "installer/TGFRExamMode.iss",
+    "tests/test_rule_metadata.ps1",
     "docs/windows-validation.md",
     "scripts/build_release.py",
     "scripts/package_release.py",
@@ -61,12 +66,12 @@ SOURCE_FILES = (
     "tests/test_ui_startup.ps1",
 )
 
-# These hashes identify the already-reviewed 7.0.2 application bytes. A later
+# These hashes identify the already-reviewed 7.0.4 application bytes. A later
 # application release must update its version, filenames and fingerprints.
 LAUNCHERS = {
-    "TGFR_Exam_Mode_GUI_v7_0_2.bat": (
-        127159,
-        "4563adac6e8e4c3a2fc1c5dd5e4a16ea413fb44007a4d21635a6fcf7341f7e51",
+    "TGFR_Exam_Mode_GUI_v7_0_4.bat": (
+        131948,
+        "2bed8e1654317d3e5916d28e8f98664bed1410c4c53b854b2a77c6d8705c57c1",
     ),
     "TGFR_Exam_Mode_Policy_Recovery_v7.bat": (
         10703,
@@ -76,7 +81,7 @@ LAUNCHERS = {
 RELEASE_DOCS = (
     "USER_GUIDE.txt",
     "DEVELOPMENT_JOURNAL.txt",
-    "release-notes-v7.0.2.md",
+    "release-notes-v7.0.4.md",
     "windows-validation.md",
 )
 

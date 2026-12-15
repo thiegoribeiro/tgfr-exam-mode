@@ -10,10 +10,10 @@ DEVELOPMENT JOURNAL AND VERSION REFERENCE
 ==========================================================================
 
 Project owner / original author: TGFR (Thiego)
-Journal revision: 1.5
+Journal revision: 1.6
 Prepared: 20 November 2026
-Latest app version documented: 7.0.2
-Latest app file: TGFR_Exam_Mode_GUI_v7_0_2.bat
+Latest app version documented: 7.0.4 (experimental preview)
+Latest app file: TGFR_Exam_Mode_GUI_v7_0_4.bat
 Purpose: A reference for continuing development, troubleshooting, testing,
          release management and restoration compatibility.
 
@@ -1717,5 +1717,26 @@ The latest published executable remains 7.0.2 experimental; the exact
 test executable hash and Windows editions/builds remain unconfirmed.
 Related issues: #3, #4, #5 and follow-up spell-check/network proposals.
 
-END OF DEVELOPMENT JOURNAL -- REVISION 1.5
+13. DECEMBER CONFIGCI COMPATIBILITY AND INITIAL V7.0.4 ACCEPTANCE
+==========================================================================
+
+See docs/journal/2026-12-15-configci-compatibility-v7-0-4.md.
+7.0.3 (14 December): dynamically resolve ConfigCI native rule type;
+Store policy deployment/removal recorded, executable type guard failed.
+7.0.4 (15 December): support field/property Boolean UserMode members,
+retain native collection/array binding, add compile-only checks and
+improved diagnostics. Initial test passed (user report). Exact retest
+build, per-feature results, restore evidence and tested checksum pending.
+Preserve schema 7 and the unchanged recovery companion.
+
+Preview launcher fingerprint (local candidate, not native certification):
+  TGFR_Exam_Mode_GUI_v7_0_4.bat
+  Bytes: 131948
+  SHA-256: 2bed8e1654317d3e5916d28e8f98664bed1410c4c53b854b2a77c6d8705c57c1
+
+Historical incident J-015 remains the November report. Refer to December
+incidents by version and symptom to avoid duplicate numbering.
+Stable release acceptance remains pending.
+
+END OF DEVELOPMENT JOURNAL -- REVISION 1.6
 
