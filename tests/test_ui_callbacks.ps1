@@ -138,7 +138,7 @@ try {
     $harness.Verify.RaiseClick()
     Assert-UiTest ($harness.State.LastMessage -match 'Simulated policy read failure') 'Backend failure must be surfaced.'
     Assert-UiTest (-not $harness.State.Busy -and -not $harness.State.Form.UseWaitCursor) 'Failure must release busy state.'
-    Assert-UiTest ($harness.State.LogLines.Count -gt 0 -and $harness.State.LogLines[0] -match 'UI error stack') 'Failure must retain the script stack for diagnosis.'
+    Assert-UiTest ($harness.State.LogLines.Count -ge 2 -and ($harness.State.LogLines -join "`n") -match 'UI error stack' -and ($harness.State.LogLines -join "`n") -match 'ERROR:') 'Failure must retain the script stack for diagnosis.'
     Write-Output 'PASS: Verify backend error is reported and controls recover'
 
     $global:TgfrCallbackTestData.Mode='success'

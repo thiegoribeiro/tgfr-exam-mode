@@ -57,6 +57,7 @@ function New-CIPolicyRule {
 # The production lookup is module-qualified. Resolve only that lookup to the
 # fixture's own command; all other Get-Command requests remain native.
 function Get-Command {
+    [CmdletBinding()]
     param([string]$Name)
     if ($Name -eq 'ConfigCI\Merge-CIPolicy') {
         return Microsoft.PowerShell.Core\Get-Command -Name 'Merge-CIPolicy' -CommandType Function -ErrorAction Stop

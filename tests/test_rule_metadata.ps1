@@ -11,6 +11,7 @@ namespace TgfrFixture {
 '@
 function Write-TgfrCiLog { param([string]$Message) Write-Verbose $Message }
 function Get-Command {
+    [CmdletBinding()]
     param([string]$Name)
     if ($Name -ne 'ConfigCI\Merge-CIPolicy') { throw 'Unexpected mocked command lookup.' }
     @{Parameters=@{Rules=@{ParameterType=$script:fixtureType.MakeArrayType()}};Module=@{Version='fixture'}}

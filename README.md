@@ -91,7 +91,7 @@ The readable modules are in [src/](src/), regression tests and fictional fixture
 
 ### Experimental release publishing
 
-The [publishing workflow](.github/workflows/publish-experimental.yml) runs the simulated checks, packages the public files and publishes `v7.0.2-experimental`. It runs when that workflow file changes on `main`, or when the maintainer starts it manually from GitHub Actions. It uses GitHub's built-in repository token and requires no personal access token. An existing release with that tag is preserved; publishing a later version requires updating the version-specific packaging and workflow. A green workflow confirms the development checks and packaging, not native Windows acceptance.
+The [publishing workflow](.github/workflows/publish-experimental.yml) runs the simulated checks, packages the public files and publishes `v7.0.4-experimental` after building the Windows installer. It runs when that workflow file changes on `main`, or when the maintainer starts it manually from GitHub Actions. It uses GitHub's built-in repository token and requires no personal access token. An existing release with that tag is preserved; publishing a later version requires updating the version-specific packaging and workflow. A green workflow confirms the development checks, packaging and installer compilation, not native Windows acceptance or installer operation.
 
 ## Documentation
 

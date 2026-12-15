@@ -20,3 +20,6 @@ jobs:
 
       - name: Run simulated development checks
         run: python3 scripts/run_checks.py
+
+      - name: Verify reproducible public packages
+        run: python3 scripts/package_release.py

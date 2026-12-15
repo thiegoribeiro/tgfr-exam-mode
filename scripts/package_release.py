@@ -31,6 +31,7 @@ SOURCE_FILES = (
     ".gitignore",
     ".github/ISSUE_TEMPLATE/bug_report.yml",
     ".github/workflows/publish-experimental.yml",
+    ".github/workflows/development-checks.yml",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "README.md",
