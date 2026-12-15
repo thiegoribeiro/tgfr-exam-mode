@@ -1,0 +1,31 @@
+name: Word proofing pilot checks
+
+on:
+  pull_request:
+    paths:
+      - scripts/pilot_word_preferences.ps1
+      - scripts/inspect_word_proofing.ps1
+      - .github/workflows/word-proofing-pilot.yml
+
+permissions:
+  contents: read
+
+jobs:
+  word-proofing-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Parse pilot and read-only diagnostic scripts
+        shell: pwsh
+        run: |
+          foreach ($file in @('scripts/pilot_word_preferences.ps1','scripts/inspect_word_proofing.ps1')) {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors -join [Environment]::NewLine) }
+          }
+      - name: Run isolated mock preference tests
+        shell: pwsh
+        run: pwsh -NoLogo -NoProfile -File scripts/pilot_word_preferences.ps1 -Action SelfTest
