@@ -74,6 +74,20 @@ Verify original values before apply, after restore and after closing/reopening W
 
 The separate CI workflow parses both scripts and executes the pilot's mock SelfTest; it does not automate Word, alter Windows settings or validate actual proofing behaviour. Do not merge a production implementation or close #6 on a mock pass. Next decision: if manual Editor still provides assistance, investigate supported Office command restrictions with a dedicated invigilator policy scope, or an approved alternative. If a temporary feature proves effective, design machine-journal integration, owner/session verification, protected recovery and upgrade compatibility separately.
 
+## Validation gate — maintainer instruction
+
+Keep the v7.0.4 production engine and build scripts unchanged during this investigation. No integration into v7.0.5 until evidence is reviewed. Previous pilot CI run 49581779759 passed syntax checks and the original mock self-test; development checks run 49581779734 also passed. Expanded validation now covers all eight Boolean baselines, JSON round-trip, invalid snapshot rejection before mutation, and a simulated ignored write followed by rollback. Added Windows PowerShell 5.1 mock validation and a frozen-source diff check against the merged v7.0.4 baseline (6d9fb7498f0b331cd96da908fc26c55fe27114e7). These are not native Office tests.
+
+Source-review limitations to resolve before production integration:
+- Native COM binding, same-user/session checks, managed-setting behaviour and actual proofing remain unverified.
+- The prototype stops at the first failed option write. If rollback also encounters a failed setting, later options may not be restored; production recovery must attempt/verify each recorded setting independently and retain incomplete recovery state.
+- Current Restore deletes the pilot record after in-process verification, before a later Word restart proves persistence. Production recovery must retain a durable baseline until persistence and restoration are established.
+- The Local mutex is session-scoped; simultaneous interactive sessions for one profile and profile-wide preferences need an explicit refusal or a suitable cross-session ownership/locking design.
+- User-owned pilot JSON is not a protected production recovery journal. No pilot setting is claimed tamper-proof.
+- F7/Editor, right-click, AutoCorrect, predictions and other prohibited assistance routes need separate behavioural tests.
+
+Decision: remain in Testing. Native validation requires a spare Windows laptop with desktop Word and the authorised invigilator sign-in workflow. Do not merge a production feature, close issue #6 or claim exam compliance on a simulated pass.
+
 ## Sources
 
 - Microsoft Range.NoProofing: https://learn.microsoft.com/en-us/office/vba/api/word.range.noproofing
