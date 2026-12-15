@@ -1,5 +1,6 @@
 # Issue #6: read-only diagnostics, intended for a fictional exam document.
-# Run using Windows PowerShell 5.1 as the actual exam account, not another admin.
+# Run using Windows PowerShell 5.1 in the invigilator's interactive Windows session.
+# The student uses that same session; do not run as an alternate administrator.
 [CmdletBinding()]
 param([string]$PreparedCopy, [switch]$InspectOpenWord)
 $ErrorActionPreference='Stop'
