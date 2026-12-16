@@ -11,7 +11,7 @@ python scripts/build_release.py
 ISCC.exe installer\TGFRExamMode.iss
 ```
 
-The installer is written to `dist\installer\TGFR_Exam_Mode_Setup_v7_0_2.exe`. It packages both generated BAT files and the user guide. The existing portable release build remains available.
+The installer is written to `dist\installer\TGFR_Exam_Mode_Setup_v7_0_4.exe`. It packages both generated BAT files and the user guide. The existing portable release build remains available.
 
 ## Install, upgrade and uninstall
 

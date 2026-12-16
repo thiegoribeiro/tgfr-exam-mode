@@ -6,7 +6,7 @@ OUT = ROOT / "dist"
 OUT.mkdir(exist_ok=True)
 header = r'''@echo off
 setlocal EnableExtensions DisableDelayedExpansion
-rem TGFR Exam Mode 7.0.2 - device-wide Windows App Control, network and Word.
+rem TGFR Exam Mode 7.0.4 - device-wide Windows App Control, network and Word.
 rem Right-click and Run as administrator. No separate PS1 or Python required.
 set "TGFR_SCRIPT=%~f0"
 set "TGFR_ACTION=%~1"
@@ -29,7 +29,7 @@ raw = text.replace("\r\n", "\n").replace("\n", "\r\n").encode("ascii")
 assert raw.count(b"\r\n# TGFR_POWERSHELL_START\r\n") == 1
 assert b"\n" not in raw.replace(b"\r\n", b"")
 assert max(map(len, header.splitlines())) < 8191
-target = OUT / "TGFR_Exam_Mode_GUI_v7_0_2.bat"
+target = OUT / "TGFR_Exam_Mode_GUI_v7_0_4.bat"
 target.write_bytes(raw)
 (OUT / "embedded_payload_v7.ps1").write_text(payload, encoding="utf-8", newline="\n")
 print(f"{target.name}: {len(raw)} bytes, SHA256 {hashlib.sha256(raw).hexdigest()}")

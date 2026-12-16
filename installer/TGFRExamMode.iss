@@ -1,7 +1,7 @@
 ; Build the launcher files with scripts/build_release.py before compiling.
 #define AppName "TGFR Exam Mode"
-#define AppVersion "7.0.2"
-#define GuiLauncher "TGFR_Exam_Mode_GUI_v7_0_2.bat"
+#define AppVersion "7.0.4"
+#define GuiLauncher "TGFR_Exam_Mode_GUI_v7_0_4.bat"
 #define RecoveryLauncher "TGFR_Exam_Mode_Policy_Recovery_v7.bat"
 
 [Setup]
@@ -17,13 +17,14 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=no
 OutputDir=..\dist\installer
-OutputBaseFilename=TGFR_Exam_Mode_Setup_v7_0_2
+OutputBaseFilename=TGFR_Exam_Mode_Setup_v7_0_4
 WizardStyle=modern
 
 [Files]
 Source: "..\dist\{#GuiLauncher}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\{#RecoveryLauncher}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\docs\USER_GUIDE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\docs\release-notes-v7.0.4.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{cmd}"; Parameters: "/D /C """"{app}\{#GuiLauncher}"""""; WorkingDir: "{app}"
@@ -40,16 +41,17 @@ const
   ErrorPathNotFound = 3;
 
 var
-  MaintenanceMutex: NativeUInt;
+  MaintenanceMutex: THandle;
 
-function CreateMutexW(SecurityAttributes: NativeUInt; InitialOwner: LongBool;
-  Name: String): NativeUInt;
+{ SECURITY_ATTRIBUTES is a pointer and callers pass NULL. Inno Setup 6 runs 32-bit code. }
+function CreateMutexW(SecurityAttributes: Cardinal; InitialOwner: LongBool;
+  Name: String): THandle;
   external 'CreateMutexW@kernel32.dll stdcall';
-function WaitForSingleObject(Handle: NativeUInt; Milliseconds: Cardinal): Cardinal;
+function WaitForSingleObject(Handle: THandle; Milliseconds: Cardinal): Cardinal;
   external 'WaitForSingleObject@kernel32.dll stdcall';
-function ReleaseMutex(Handle: NativeUInt): LongBool;
+function ReleaseMutex(Handle: THandle): LongBool;
   external 'ReleaseMutex@kernel32.dll stdcall';
-function CloseHandle(Handle: NativeUInt): LongBool;
+function CloseHandle(Handle: THandle): LongBool;
   external 'CloseHandle@kernel32.dll stdcall';
 function GetFileAttributesW(FileName: String): Cardinal;
   external 'GetFileAttributesW@kernel32.dll stdcall';
@@ -84,7 +86,7 @@ end;
 
 function PrepareMaintenance: String;
 var
-  MutexHandle: NativeUInt;
+  MutexHandle: THandle;
   WaitResult: Cardinal;
 begin
   Result := '';

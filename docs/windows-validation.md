@@ -20,6 +20,10 @@ See [the dated J-015 test entry](journal/2026-11-26-cross-edition-testing.md) an
 
 **Next action:** reproduce each reported failure on documented builds, validate native enforcement and Word proofing, complete session restoration and restart testing, then update individual acceptance-case outcomes with per-device evidence.
 
+## December 2026 preview status
+
+See [December evidence and acceptance gate](journal/2026-12-15-configci-compatibility-v7-0-4.md). On 14 December v7.0.3 Store policy compilation/deployment/removal and network configuration checks were recorded on build 26300; executable-rule planning failed. On 15 December the tester reported all passed in the first v7.0.4 test, without individual case evidence. Retest hash, exact OS/Office details, actual launches and repeat/recovery outcomes are not yet recorded. The formal cases below remain open.
+
 ## Record the test environment
 
 Use a spare workstation with local access and keep the matching recovery launcher available. Retain full recovery information privately; use anonymised values in a published report.

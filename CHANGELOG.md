@@ -2,6 +2,18 @@
 
 This public changelog summarises application changes. Dates refer to application development unless marked as repository preparation. Experimental releases require target-device acceptance testing.
 
+## 7.0.4 — 2026-12-15 (experimental preview)
+
+- Correct overly restrictive ConfigCI UserMode property-only validation; accept readable native Boolean fields/properties and retain strict typed-array binding.
+- Add planning-only commands and improve error/assembly diagnostics; retain schema 7 and the unchanged recovery launcher.
+- Initial test reported passed; detailed native launch, restore, cross-device and regression evidence remains outstanding.
+
+## 7.0.3 — 2026-12-14 (local preview)
+
+- Replace the hardcoded ConfigCI rule namespace with runtime parameter metadata.
+- Store-only compilation, deployment and removal recorded on Windows build 26300; executable planning still rejected the newer rule type.
+- Superseded by 7.0.4; not a stable release.
+
 ## Public repository preparation — 2026-11-23
 
 - Organised readable source modules, regression tests and build tooling for review.
