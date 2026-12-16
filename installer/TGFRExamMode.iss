@@ -41,16 +41,17 @@ const
   ErrorPathNotFound = 3;
 
 var
-  MaintenanceMutex: NativeUInt;
+  MaintenanceMutex: THandle;
 
-function CreateMutexW(SecurityAttributes: NativeUInt; InitialOwner: LongBool;
-  Name: String): NativeUInt;
+{ SECURITY_ATTRIBUTES is a pointer and callers pass NULL. Inno Setup 6 runs 32-bit code. }
+function CreateMutexW(SecurityAttributes: Cardinal; InitialOwner: LongBool;
+  Name: String): THandle;
   external 'CreateMutexW@kernel32.dll stdcall';
-function WaitForSingleObject(Handle: NativeUInt; Milliseconds: Cardinal): Cardinal;
+function WaitForSingleObject(Handle: THandle; Milliseconds: Cardinal): Cardinal;
   external 'WaitForSingleObject@kernel32.dll stdcall';
-function ReleaseMutex(Handle: NativeUInt): LongBool;
+function ReleaseMutex(Handle: THandle): LongBool;
   external 'ReleaseMutex@kernel32.dll stdcall';
-function CloseHandle(Handle: NativeUInt): LongBool;
+function CloseHandle(Handle: THandle): LongBool;
   external 'CloseHandle@kernel32.dll stdcall';
 function GetFileAttributesW(FileName: String): Cardinal;
   external 'GetFileAttributesW@kernel32.dll stdcall';
@@ -85,7 +86,7 @@ end;
 
 function PrepareMaintenance: String;
 var
-  MutexHandle: NativeUInt;
+  MutexHandle: THandle;
   WaitResult: Cardinal;
 begin
   Result := '';

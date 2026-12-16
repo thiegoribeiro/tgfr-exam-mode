@@ -23,3 +23,24 @@ jobs:
 
       - name: Verify reproducible public packages
         run: python3 scripts/package_release.py
+
+  compile-installer:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build launcher files
+        run: python scripts/build_release.py
+
+      - name: Compile Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 6 compiler not found.' }
+          & $iscc installer\TGFRExamMode.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed.' }
+          Get-FileHash -Algorithm SHA256 -LiteralPath 'dist/installer/TGFR_Exam_Mode_Setup_v7_0_4.exe'
