@@ -34,9 +34,23 @@ Existing device policies remain independently managed and can affect the result.
 
 Use the [GitHub Releases page](https://github.com/thiegoribeiro/tgfr-exam-mode/releases) for published pre-release downloads, or build the BAT files from source below.
 
-1. Extract the files into a local folder and keep the main and recovery launchers together.
+### Windows installer
+
+Download the [v7.0.2 experimental Windows installer](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.2-experimental/TGFR_Exam_Mode_Setup_v7_0_2.exe) and [SHA256SUMS.txt](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.2-experimental/SHA256SUMS.txt) from the same release. Before running the installer, open PowerShell in the download folder and run:
+
+```powershell
+(Get-FileHash -LiteralPath '.\TGFR_Exam_Mode_Setup_v7_0_2.exe' -Algorithm SHA256).Hash
+```
+
+Compare the result with the entry for `TGFR_Exam_Mode_Setup_v7_0_2.exe` in `SHA256SUMS.txt`. The 64 hexadecimal characters must match, ignoring letter case. If they differ, discard the download and download it again from the release.
+
+After verifying the checksum, run Setup and follow the prompts. Setup adds **TGFR Exam Mode** and **TGFR Exam Mode Policy Recovery** to the Start menu. Restore any active session and complete pending recovery before upgrading.
+
+### Run TGFR Exam Mode
+
+1. If you use the portable ZIP, extract both BAT launchers to the same folder.
 2. If an earlier TGFR session is active, restore it with its matching release first. Preserve its recovery record.
-3. Right-click `TGFR_Exam_Mode_GUI_v7_0_4.bat` and select **Run as administrator**.
+3. Right-click the **TGFR Exam Mode** Start menu shortcut or the GUI BAT from your portable release and select **Run as administrator**.
 4. Choose the required options. For Word, choose a source document or blank document and a **new** output filename; open that prepared copy for the examination.
 5. Select **Enable selected**, then **Verify**.
 6. Test actual launches of both the selected blocked applications and the applications candidates must be able to use. Verify checks configuration; it does not launch applications to prove enforcement.
