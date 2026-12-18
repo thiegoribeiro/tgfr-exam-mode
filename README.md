@@ -1,8 +1,8 @@
 # TGFR Exam Mode
 
-An experimental Windows utility for preparing an exam workstation and restoring its recorded settings afterwards. Maintained by **TGFR / Thiego Ribeiro**.
+A Windows utility for preparing an exam workstation and restoring its recorded settings afterwards. Maintained by **TGFR / Thiego Ribeiro**.
 
-**Current development candidate: 7.0.4 — experimental preview.** The first test passed according to the tester; detailed native acceptance and repeatability remain pending. Version 7.0.4 is available as an experimental release. See [validation status](docs/windows-validation.md).
+**[Stable release v7.0.4](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/tag/v7.0.4)** · [Windows test report](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.4/TEST-REPORT.md) · [Validation guidance](docs/windows-validation.md)
 
 Application restrictions affect **every user of the computer, including administrators**. This project is a development tool for IT administrators; it does not claim examination certification or approval by an awarding body.
 
@@ -36,7 +36,7 @@ Use the [GitHub Releases page](https://github.com/thiegoribeiro/tgfr-exam-mode/r
 
 ### Windows installer
 
-Download the [v7.0.4 experimental Windows installer](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.4-experimental/TGFR_Exam_Mode_Setup_v7_0_4.exe) and [SHA256SUMS.txt](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.4-experimental/SHA256SUMS.txt) from the same release. Before running the installer, open PowerShell in the download folder and run:
+Download the [v7.0.4 Windows installer](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.4/TGFR_Exam_Mode_Setup_v7_0_4.exe) and [SHA256SUMS.txt](https://github.com/thiegoribeiro/tgfr-exam-mode/releases/download/v7.0.4/SHA256SUMS.txt) from the same release. Before running the installer, open PowerShell in the download folder and run:
 
 ```powershell
 (Get-FileHash -LiteralPath '.\TGFR_Exam_Mode_Setup_v7_0_4.exe' -Algorithm SHA256).Hash
